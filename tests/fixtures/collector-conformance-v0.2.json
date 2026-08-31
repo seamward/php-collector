@@ -1,0 +1,594 @@
+{
+  "schemaVersion": "collector-conformance/0.2",
+  "shapeCases": [
+    {
+      "name": "null",
+      "json": "null",
+      "signature": "null",
+      "fingerprint": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "shape": { "kind": "null" }
+    },
+    {
+      "name": "empty-array",
+      "json": "[]",
+      "signature": "[]",
+      "fingerprint": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "shape": { "kind": "array", "items": [] }
+    },
+    {
+      "name": "empty-object",
+      "json": "{}",
+      "signature": "{}",
+      "fingerprint": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "shape": { "kind": "object", "fields": {} }
+    },
+    {
+      "name": "numeric-string-object-key",
+      "json": "{\"0\":\"value\"}",
+      "signature": "{0:string}",
+      "fingerprint": "sha256:9d7a048c163ebb96aa09fcd26598389c38c6a55017eb89c28891d4baa294b92c",
+      "shape": {
+        "kind": "object",
+        "fields": { "0": { "kind": "string" } }
+      }
+    },
+    {
+      "name": "nested",
+      "json": "{\"candidate\":{\"id\":\"cand_1\",\"score\":42,\"active\":true},\"tags\":[\"a\",\"b\"],\"optional\":null}",
+      "signature": "{candidate:{active:boolean,id:string,score:number},optional:null,tags:[string]}",
+      "fingerprint": "sha256:e9e68e018bf0f5b7420756abb765b9e86f01e8c3d36bb704a5132d92594d5aa5",
+      "shape": {
+        "kind": "object",
+        "fields": {
+          "candidate": {
+            "kind": "object",
+            "fields": {
+              "active": { "kind": "boolean" },
+              "id": { "kind": "string" },
+              "score": { "kind": "number" }
+            }
+          },
+          "optional": { "kind": "null" },
+          "tags": { "kind": "array", "items": [{ "kind": "string" }] }
+        }
+      }
+    },
+    {
+      "name": "heterogeneous-array",
+      "json": "[1,\"x\",null,{\"id\":\"one\"}]",
+      "signature": "[null|number|string|{id:string}]",
+      "fingerprint": "sha256:2358d365f3c3e6c49cd7dd48f5bdc95d04a7a80d6f030f4e44dcdf77e86d8790",
+      "shape": {
+        "kind": "array",
+        "items": [
+          { "kind": "null" },
+          { "kind": "number" },
+          { "kind": "string" },
+          { "kind": "object", "fields": { "id": { "kind": "string" } } }
+        ]
+      }
+    },
+    {
+      "name": "unicode-keys",
+      "json": "{\"é\":\"accent\",\"a\":\"letter\",\"😀\":\"emoji\"}",
+      "signature": "{a:string,é:string,😀:string}",
+      "fingerprint": "sha256:40fe6636369f93d08ef0f0c46053fac057d83996a5c7f94b1135dfffc6704024",
+      "shape": {
+        "kind": "object",
+        "fields": {
+          "a": { "kind": "string" },
+          "é": { "kind": "string" },
+          "😀": { "kind": "string" }
+        }
+      }
+    },
+    {
+      "name": "utf16-key-order",
+      "json": "{\"\":\"bmp\",\"𐀀\":\"astral\"}",
+      "signature": "{𐀀:string,:string}",
+      "fingerprint": "sha256:90e647e2066c7b1b67ed7ead895171737f02f3ffa7e219d0bcdc9080aff304a4",
+      "shape": {
+        "kind": "object",
+        "fields": {
+          "𐀀": { "kind": "string" },
+          "": { "kind": "string" }
+        }
+      }
+    }
+  ],
+  "defaultHashDerivation": {
+    "ingestToken": "sw_ing_sssssssssssssssssssssssssssssssssssssssssss",
+    "hashKey": "cAHUmefmcRjt5_ieMX5gFlGBou8SYXpgzMHJ3yEFfJY",
+    "hashNamespace": "key:aaee75732dfa29a4b9625139eedb5a23"
+  },
+  "hashCases": {
+    "key": "tenant-key",
+    "namespace": "key:7f75822926bbe5cc251d78120b01e5f8",
+    "values": {
+      "prov_evt_9": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+      "idem_1": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+      "cand_7": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+    }
+  },
+  "signingCase": {
+    "body": "{\"envelopes\":[{\"eventId\":\"evt_fixture\"}]}",
+    "secret": "sw_ing_sssssssssssssssssssssssssssssssssssssssssss",
+    "timestamp": 1780000000,
+    "signature": "t=1780000000,v1=3ecc01ffd7cb96aaa7e73a77938a590b780949c5504b42b1902b9dfeb91f720c"
+  },
+  "envelopeCase": {
+    "input": {
+      "direction": "inbound",
+      "protocol": "http-webhook",
+      "method": "POST",
+      "routeTemplate": "/webhooks/candidates",
+      "payloadLocation": "message",
+      "statusCode": 202,
+      "durationMs": 48,
+      "attempt": 2,
+      "eventType": "candidate.create",
+      "payloadJson": "{\"candidateId\":\"cand_1\",\"status\":\"accepted\"}",
+      "declaredContractVersion": "2026-08",
+      "deployment": {
+        "service": "candidate-api",
+        "release": "v1.2.3",
+        "commitSha": "a84c90f"
+      },
+      "correlation": {
+        "traceId": "tr_55",
+        "sourceEventId": "prov_evt_9",
+        "idempotencyKey": "idem_1"
+      },
+      "outcome": {
+        "accepted": true,
+        "businessObjectType": "candidate",
+        "businessObjectId": "cand_7"
+      }
+    },
+    "policy": {
+      "version": "fixture-v1",
+      "hashNamespace": "customer-key-2026-08",
+      "hashKey": "tenant-key"
+    },
+    "clock": "2026-08-11T12:00:00.000Z",
+    "eventIdToken": "fixture123",
+    "expected": {
+      "envelopeVersion": "0.2",
+      "eventId": "evt_fixture123",
+      "tenantId": "ten_authenticated",
+      "environmentId": "env_authenticated",
+      "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+      "direction": "inbound",
+      "protocol": "http-webhook",
+      "occurredAt": "2026-08-11T12:00:00.000Z",
+      "operationIdentityVersion": "1",
+      "deployment": {
+        "service": "candidate-api",
+        "release": "v1.2.3",
+        "commitSha": "a84c90f"
+      },
+      "eventType": "candidate.create",
+      "correlation": {
+        "traceId": "tr_55",
+        "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+        "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+        "hashNamespace": "customer-key-2026-08"
+      },
+      "contract": {
+        "declaredVersion": "2026-08",
+        "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+      },
+      "transport": {
+        "method": "POST",
+        "routeTemplate": "/webhooks/candidates",
+        "payloadLocation": "message",
+        "statusCode": 202,
+        "durationMs": 48,
+        "attempt": 2
+      },
+      "payload": {
+        "storage": "none",
+        "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+        "schemaShape": {
+          "kind": "object",
+          "fields": {
+            "candidateId": { "kind": "string" },
+            "status": { "kind": "string" }
+          }
+        },
+        "redactionPolicyVersion": "fixture-v1"
+      },
+      "outcome": {
+        "accepted": true,
+        "businessObjectType": "candidate",
+        "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+      }
+    }
+  },
+  "invalidEnvelopeCases": [
+    {
+      "name": "unknown envelope version",
+      "path": ["envelopeVersion"],
+      "value": "0.3"
+    },
+    {
+      "name": "invalid event id prefix",
+      "path": ["eventId"],
+      "value": "event_fixture123"
+    },
+    {
+      "name": "invalid tenant id prefix",
+      "path": ["tenantId"],
+      "value": "tenant_authenticated"
+    },
+    {
+      "name": "invalid environment id prefix",
+      "path": ["environmentId"],
+      "value": "environment_authenticated"
+    },
+    {
+      "name": "invalid integration id",
+      "path": ["integrationId"],
+      "value": "candidate-results"
+    },
+    { "name": "invalid direction", "path": ["direction"], "value": "sideways" },
+    { "name": "invalid protocol", "path": ["protocol"], "value": "grpc" },
+    {
+      "name": "invalid occurred-at timestamp",
+      "path": ["occurredAt"],
+      "value": "yesterday"
+    },
+    {
+      "name": "missing operation identity version",
+      "path": ["operationIdentityVersion"],
+      "remove": true
+    },
+    {
+      "name": "invalid event type",
+      "path": ["eventType"],
+      "value": "candidate created"
+    },
+    { "name": "null event type", "path": ["eventType"], "value": null },
+    {
+      "name": "empty trace id",
+      "path": ["correlation", "traceId"],
+      "value": ""
+    },
+    {
+      "name": "null trace id",
+      "path": ["correlation", "traceId"],
+      "value": null
+    },
+    {
+      "name": "array-valued correlation object",
+      "path": ["correlation"],
+      "value": []
+    },
+    {
+      "name": "missing hash namespace for keyed hashes",
+      "path": ["correlation", "hashNamespace"],
+      "remove": true
+    },
+    {
+      "name": "invalid hash namespace",
+      "path": ["correlation", "hashNamespace"],
+      "value": "contains spaces"
+    },
+    {
+      "name": "empty declared contract version",
+      "path": ["contract", "declaredVersion"],
+      "value": ""
+    },
+    {
+      "name": "null declared contract version",
+      "path": ["contract", "declaredVersion"],
+      "value": null
+    },
+    {
+      "name": "invalid observed fingerprint",
+      "path": ["contract", "observedFingerprint"],
+      "value": "md5:abc"
+    },
+    { "name": "empty deployment context", "path": ["deployment"], "value": {} },
+    {
+      "name": "null deployment context",
+      "path": ["deployment"],
+      "value": null
+    },
+    {
+      "name": "invalid deployment label",
+      "path": ["deployment", "service"],
+      "value": "candidate service"
+    },
+    {
+      "name": "invalid commit sha",
+      "path": ["deployment", "commitSha"],
+      "value": "not-a-sha"
+    },
+    {
+      "name": "unexpected deployment field",
+      "path": ["deployment", "region"],
+      "value": "eu-west-2"
+    },
+    {
+      "name": "empty business object type",
+      "path": ["outcome", "businessObjectType"],
+      "value": ""
+    },
+    {
+      "name": "null business object type",
+      "path": ["outcome", "businessObjectType"],
+      "value": null
+    },
+    {
+      "name": "nonboolean accepted outcome",
+      "path": ["outcome", "accepted"],
+      "value": "yes"
+    },
+    {
+      "name": "accepted outcome without a transport response",
+      "path": ["transport", "statusCode"],
+      "value": 0
+    },
+    {
+      "name": "invalid transport method",
+      "path": ["transport", "method"],
+      "value": "OPTIONS"
+    },
+    {
+      "name": "missing payload location",
+      "path": ["transport", "payloadLocation"],
+      "remove": true
+    },
+    {
+      "name": "invalid protocol status",
+      "path": ["transport", "statusCode"],
+      "value": 42
+    },
+    {
+      "name": "negative duration",
+      "path": ["transport", "durationMs"],
+      "value": -1
+    },
+    {
+      "name": "fractional attempt",
+      "path": ["transport", "attempt"],
+      "value": 1.5
+    },
+    {
+      "name": "attempt above supported range",
+      "path": ["transport", "attempt"],
+      "value": 2147483648
+    },
+    {
+      "name": "route containing a query",
+      "path": ["transport", "routeTemplate"],
+      "value": "/webhooks/candidates?id=1"
+    },
+    {
+      "name": "route above UTF-16 unit boundary",
+      "path": ["transport", "routeTemplate"],
+      "value": "😀",
+      "valuePrefix": "/",
+      "repeatValue": 128
+    },
+    {
+      "name": "invalid calendar date",
+      "path": ["occurredAt"],
+      "value": "2026-02-31T12:00:00.000Z"
+    },
+    {
+      "name": "unexpected transport field",
+      "path": ["transport", "headers"],
+      "value": {}
+    },
+    {
+      "name": "empty redaction policy version",
+      "path": ["payload", "redactionPolicyVersion"],
+      "value": ""
+    },
+    {
+      "name": "invalid schema fingerprint",
+      "path": ["payload", "schemaFingerprint"],
+      "value": "md5:abc"
+    },
+    {
+      "name": "invalid schema shape",
+      "path": ["payload", "schemaShape", "kind"],
+      "value": "integer"
+    },
+    {
+      "name": "array-valued shape fields",
+      "path": ["payload", "schemaShape", "fields"],
+      "value": []
+    },
+    {
+      "name": "encrypted storage without object reference",
+      "path": ["payload", "storage"],
+      "value": "encrypted-object"
+    },
+    {
+      "name": "null object reference",
+      "path": ["payload", "objectRef"],
+      "value": null
+    },
+    {
+      "name": "unexpected payload field",
+      "path": ["payload", "body"],
+      "value": "must never be accepted"
+    },
+    {
+      "name": "noncanonical keyed hash",
+      "path": ["correlation", "sourceEventIdHash"],
+      "value": "sha256:not-hex"
+    },
+    {
+      "name": "unexpected correlation field",
+      "path": ["correlation", "sourceEventId"],
+      "value": "raw-id"
+    },
+    {
+      "name": "unexpected outcome field",
+      "path": ["outcome", "businessObjectId"],
+      "value": "raw-id"
+    },
+    {
+      "name": "unexpected root field",
+      "path": ["rawPayload"],
+      "value": "must never be accepted"
+    }
+  ],
+  "routeNormalizationCases": [
+    {
+      "name": "trimmed queue target",
+      "eventIdToken": "trimmed_queue_target",
+      "input": {
+        "direction": "outbound",
+        "protocol": "queue",
+        "method": "POST",
+        "routeTemplate": " candidate-events ",
+        "payloadLocation": "message",
+        "statusCode": 202,
+        "durationMs": 5,
+        "attempt": 1,
+        "payloadJson": "{}"
+      },
+      "expectedRouteTemplate": "candidate-events"
+    },
+    {
+      "name": "Unicode whitespace trimmed queue target",
+      "eventIdToken": "unicode_trimmed_queue_target",
+      "input": {
+        "direction": "outbound",
+        "protocol": "queue",
+        "method": "POST",
+        "routeTemplate": " candidate-events ",
+        "payloadLocation": "message",
+        "statusCode": 202,
+        "durationMs": 5,
+        "attempt": 1,
+        "payloadJson": "{}"
+      },
+      "expectedRouteTemplate": "candidate-events"
+    },
+    {
+      "name": "colon route placeholder",
+      "eventIdToken": "colon_route_placeholder",
+      "input": {
+        "direction": "outbound",
+        "protocol": "http-api",
+        "method": "GET",
+        "routeTemplate": "/candidates/:id",
+        "payloadLocation": "response",
+        "statusCode": 200,
+        "durationMs": 5,
+        "attempt": 1,
+        "payloadJson": "{}"
+      },
+      "expectedRouteTemplate": "/candidates/{}"
+    },
+    {
+      "name": "brace route placeholder",
+      "eventIdToken": "brace_route_placeholder",
+      "input": {
+        "direction": "inbound",
+        "protocol": "http-webhook",
+        "method": "POST",
+        "routeTemplate": "/candidates/{candidateId}",
+        "payloadLocation": "message",
+        "statusCode": 202,
+        "durationMs": 5,
+        "attempt": 1,
+        "payloadJson": "{}"
+      },
+      "expectedRouteTemplate": "/candidates/{}"
+    },
+    {
+      "name": "256 character queue target",
+      "eventIdToken": "bounded_queue_target",
+      "routeTemplateRepeat": 256,
+      "input": {
+        "direction": "outbound",
+        "protocol": "queue",
+        "method": "POST",
+        "routeTemplate": "a",
+        "payloadLocation": "message",
+        "statusCode": 202,
+        "durationMs": 5,
+        "attempt": 1,
+        "payloadJson": "{}"
+      },
+      "expectedRouteTemplate": "a"
+    }
+  ],
+  "operationCases": [
+    {
+      "name": "queue publish",
+      "eventIdToken": "queue_publish",
+      "input": {
+        "direction": "outbound",
+        "protocol": "queue",
+        "method": "POST",
+        "routeTemplate": "candidate-events",
+        "payloadLocation": "message",
+        "statusCode": 202,
+        "durationMs": 5,
+        "attempt": 1,
+        "eventType": "candidate.published",
+        "payloadJson": "{\"id\":\"cand_1\"}",
+        "outcome": { "accepted": true }
+      }
+    },
+    {
+      "name": "queue consume rejection",
+      "eventIdToken": "queue_consume",
+      "input": {
+        "direction": "inbound",
+        "protocol": "queue",
+        "method": "POST",
+        "routeTemplate": "candidate-events",
+        "payloadLocation": "message",
+        "statusCode": 422,
+        "durationMs": 7,
+        "attempt": 2,
+        "eventType": "candidate.rejected",
+        "payloadJson": "{\"id\":\"cand_2\"}",
+        "outcome": { "accepted": false }
+      }
+    },
+    {
+      "name": "scheduled feed import",
+      "eventIdToken": "feed_import",
+      "input": {
+        "direction": "inbound",
+        "protocol": "scheduled-feed",
+        "method": "POST",
+        "routeTemplate": "nightly-candidate-import",
+        "payloadLocation": "message",
+        "statusCode": 200,
+        "durationMs": 25,
+        "attempt": 1,
+        "eventType": "candidate.imported",
+        "payloadJson": "[{\"id\":\"cand_3\"}]",
+        "outcome": { "accepted": true }
+      }
+    },
+    {
+      "name": "scheduled feed export rejection",
+      "eventIdToken": "feed_export",
+      "input": {
+        "direction": "outbound",
+        "protocol": "scheduled-feed",
+        "method": "POST",
+        "routeTemplate": "nightly-candidate-export",
+        "payloadLocation": "message",
+        "statusCode": 422,
+        "durationMs": 31,
+        "attempt": 3,
+        "eventType": "candidate.export-rejected",
+        "payloadJson": "[{\"id\":\"cand_4\"}]",
+        "outcome": { "accepted": false }
+      }
+    }
+  ]
+}
