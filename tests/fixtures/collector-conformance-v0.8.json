@@ -1,0 +1,204 @@
+{
+  "schemaVersion": "collector-conformance/0.8",
+  "nowMs": 1791115200000,
+  "rateLimitCases": [
+    {
+      "name": "no meter headers",
+      "headers": {
+        "authorization": "Bearer sk_live_SECRET",
+        "content-type": "application/json"
+      },
+      "expected": null
+    },
+    {
+      "name": "the standard three headers",
+      "headers": {
+        "RateLimit-Limit": "5000",
+        "RateLimit-Remaining": "4200",
+        "RateLimit-Reset": "1800"
+      },
+      "expected": {
+        "limit": 5000,
+        "remaining": 4200,
+        "resetSeconds": 1800
+      }
+    },
+    {
+      "name": "the x- prefixed names",
+      "headers": {
+        "x-ratelimit-limit": "60",
+        "x-ratelimit-remaining": "0"
+      },
+      "expected": {
+        "limit": 60,
+        "remaining": 0
+      }
+    },
+    {
+      "name": "the hyphenated vendor names",
+      "headers": {
+        "X-Rate-Limit-Limit": "300",
+        "X-Rate-Limit-Remaining": "12"
+      },
+      "expected": {
+        "limit": 300,
+        "remaining": 12
+      }
+    },
+    {
+      "name": "the standard name wins over a vendor one",
+      "headers": {
+        "x-ratelimit-remaining": "1",
+        "ratelimit-remaining": "9"
+      },
+      "expected": {
+        "remaining": 9
+      }
+    },
+    {
+      "name": "the combined header",
+      "headers": {
+        "ratelimit": "limit=100, remaining=7, reset=30"
+      },
+      "expected": {
+        "limit": 100,
+        "remaining": 7,
+        "resetSeconds": 30
+      }
+    },
+    {
+      "name": "a separate header wins over the combined one",
+      "headers": {
+        "ratelimit": "limit=100, remaining=7",
+        "ratelimit-remaining": "3"
+      },
+      "expected": {
+        "limit": 100,
+        "remaining": 3
+      }
+    },
+    {
+      "name": "a limit that lists its windows",
+      "headers": {
+        "ratelimit-limit": "100, 100;w=60, 5000;w=3600"
+      },
+      "expected": {
+        "limit": 100
+      }
+    },
+    {
+      "name": "a reset given as a clock time",
+      "headers": {
+        "x-ratelimit-reset": "1791115290"
+      },
+      "expected": {
+        "resetSeconds": 90
+      }
+    },
+    {
+      "name": "a clock time already past",
+      "headers": {
+        "x-ratelimit-reset": "1791115195"
+      },
+      "expected": {
+        "resetSeconds": 0
+      }
+    },
+    {
+      "name": "retry-after in seconds",
+      "headers": {
+        "retry-after": "120"
+      },
+      "expected": {
+        "resetSeconds": 120
+      }
+    },
+    {
+      "name": "a reset wins over retry-after",
+      "headers": {
+        "retry-after": "120",
+        "ratelimit-reset": "30"
+      },
+      "expected": {
+        "resetSeconds": 30
+      }
+    },
+    {
+      "name": "retry-after as a date is not read",
+      "headers": {
+        "retry-after": "Mon, 01 Mar 2027 00:00:00 GMT"
+      },
+      "expected": null
+    },
+    {
+      "name": "the first value of a repeated header",
+      "headers": {
+        "ratelimit-remaining": ["5", "6"]
+      },
+      "expected": {
+        "remaining": 5
+      }
+    },
+    {
+      "name": "surrounding whitespace is ignored",
+      "headers": {
+        "ratelimit-remaining": "  42 "
+      },
+      "expected": {
+        "remaining": 42
+      }
+    },
+    {
+      "name": "text is not a number",
+      "headers": {
+        "ratelimit-limit": "Bearer sk_live_SECRET"
+      },
+      "expected": null
+    },
+    {
+      "name": "a negative number",
+      "headers": {
+        "ratelimit-remaining": "-1"
+      },
+      "expected": null
+    },
+    {
+      "name": "a fraction",
+      "headers": {
+        "ratelimit-reset": "12.5"
+      },
+      "expected": null
+    },
+    {
+      "name": "a zero limit",
+      "headers": {
+        "ratelimit-limit": "0"
+      },
+      "expected": null
+    },
+    {
+      "name": "a number beyond the range",
+      "headers": {
+        "ratelimit-remaining": "9999999999999"
+      },
+      "expected": null
+    },
+    {
+      "name": "a wait longer than a year",
+      "headers": {
+        "ratelimit-reset": "40000000"
+      },
+      "expected": null
+    },
+    {
+      "name": "a bad value beside a good one",
+      "headers": {
+        "ratelimit-limit": "100",
+        "ratelimit-remaining": "ada@customer.example"
+      },
+      "expected": {
+        "limit": 100
+      }
+    }
+  ]
+}

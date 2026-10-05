@@ -98,8 +98,8 @@
   ],
   "defaultHashDerivation": {
     "ingestToken": "sw_ing_sssssssssssssssssssssssssssssssssssssssssss",
-    "hashKey": "cAHUmefmcRjt5_ieMX5gFlGBou8SYXpgzMHJ3yEFfJY",
-    "hashNamespace": "key:aaee75732dfa29a4b9625139eedb5a23"
+    "hashKey": "KxxvQCYyFt9k3TAmcmmrsqR2rwwARH6D1NIwVSQTsKg",
+    "hashNamespace": "key:c9cf406c56f1190feea9f5b520e51a56"
   },
   "hashCases": {
     "key": "tenant-key",
@@ -209,7 +209,7 @@
     {
       "name": "unknown envelope version",
       "path": ["envelopeVersion"],
-      "value": "0.3"
+      "value": "99.0"
     },
     {
       "name": "invalid event id prefix",

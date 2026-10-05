@@ -507,3 +507,60 @@ it('keeps invalid queue metadata out of the host callback path', function (): vo
         ->and($collector->stats()['buildErrors'])->toBe(1)
         ->and($collector->stats()['queueLength'])->toBe(0);
 });
+
+it('sends a provider sequence position and a feed expected interval', function (): void {
+    $transport = new FakeTransport;
+    $collector = collector($transport);
+
+    $collector->observeScheduledFeed(
+        feedName: 'hourly-candidate-import',
+        direction: 'inbound',
+        payload: [(object) ['id' => 'cand_9']],
+        handler: fn (array $payload): int => count($payload),
+        correlation: ['sequence' => 7],
+        expectedIntervalMs: 3_600_000,
+    );
+    $collector->record(new Observation(
+        operation: Operation::inboundWebhook('/webhooks/candidates'),
+        statusCode: 202,
+        durationMs: 4,
+        payload: (object) ['id' => 'cand_10'],
+        correlation: ['sequence' => 0, 'traceId' => 'tr_1'],
+    ));
+    $collector->flush();
+    $envelopes = json_decode($transport->requests[0]->body, true, flags: JSON_THROW_ON_ERROR)['envelopes'];
+
+    expect($envelopes)->toHaveCount(2)
+        ->and($envelopes[0]['correlation']['sequence'])->toBe(7)
+        ->and($envelopes[0]['transport']['expectedIntervalMs'])->toBe(3_600_000)
+        ->and($envelopes[1]['correlation']['sequence'])->toBe(0)
+        ->and($envelopes[1]['correlation']['traceId'])->toBe('tr_1')
+        ->and($envelopes[1]['transport'])->not->toHaveKey('expectedIntervalMs');
+});
+
+it('drops unusable sequence and interval values instead of losing the observation', function (mixed $sequence, mixed $interval, string $protocol): void {
+    $transport = new FakeTransport;
+    $collector = collector($transport);
+
+    $collector->record(new Observation(
+        operation: $protocol === 'scheduled-feed'
+            ? Operation::scheduledFeed('hourly-candidate-import', 'inbound')
+            : Operation::inboundWebhook('/webhooks/candidates'),
+        statusCode: 200,
+        durationMs: 4,
+        payload: null,
+        correlation: ['sequence' => $sequence],
+        expectedIntervalMs: $interval,
+    ));
+    $collector->flush();
+    $envelopes = json_decode($transport->requests[0]->body, true, flags: JSON_THROW_ON_ERROR)['envelopes'];
+
+    expect($collector->stats()['buildErrors'])->toBe(0)
+        ->and($envelopes)->toHaveCount(1)
+        ->and($envelopes[0]['correlation'])->not->toHaveKey('sequence')
+        ->and($envelopes[0]['transport'])->not->toHaveKey('expectedIntervalMs');
+})->with([
+    'negative sequence, zero interval' => [-1, 0, 'scheduled-feed'],
+    'string sequence, oversized interval' => ['7', 31_622_400_001, 'scheduled-feed'],
+    'fractional sequence, interval on a webhook' => [1.5, 3_600_000, 'http-webhook'],
+]);

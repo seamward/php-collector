@@ -20,22 +20,37 @@ final class Shipper
 
     private int $failedBatches = 0;
 
+    private int $quotaRejected = 0;
+
+    private ?int $quotaResetSec = null;
+
     public function __construct(
         private readonly Connection $connection,
         private readonly Transport $transport,
         private readonly InMemoryBuffer $buffer,
         private readonly int $maxBatchSize = 50,
+        /** @var (\Closure(): int)|null */
+        private readonly ?\Closure $nowSec = null,
     ) {}
 
     /** @param array<string, mixed> $envelope */
     public function enqueue(array $envelope): void
     {
         $this->enqueued++;
+        if ($this->quotaPaused()) {
+            $this->rejected++;
+            $this->quotaRejected++;
+
+            return;
+        }
         $this->buffer->enqueue($envelope);
     }
 
     public function flush(): void
     {
+        if ($this->quotaPaused()) {
+            return;
+        }
         try {
             while ($this->buffer->length() > 0) {
                 $batch = $this->buffer->peek($this->maxBatchSize);
@@ -71,6 +86,19 @@ final class Shipper
                     continue;
                 }
 
+                if ($response->status === 403) {
+                    $reset = $this->monthlyQuotaReset($response);
+                    if ($reset !== null) {
+                        $this->quotaResetSec = $reset;
+                        $lost = $this->buffer->length();
+                        $this->buffer->removeFirst($lost);
+                        $this->rejected += $lost;
+                        $this->quotaRejected += $lost;
+
+                        return;
+                    }
+                }
+
                 if ($response->status === 409 || $response->status === 429 || $response->status >= 500) {
                     $this->failedBatches++;
 
@@ -93,17 +121,66 @@ final class Shipper
         }
     }
 
-    /** @return array{enqueued: int, shipped: int, rejected: int, dropped: int, failedBatches: int, queueLength: int} */
+    /** @return array{enqueued: int, shipped: int, rejected: int, dropped: int, failedBatches: int, quotaRejected: int, quotaResetAtSeconds: int, queueLength: int} */
     public function stats(): array
     {
+        $this->quotaPaused();
+
         return [
             'enqueued' => $this->enqueued,
             'shipped' => $this->shipped,
             'rejected' => $this->rejected,
             'dropped' => $this->buffer->dropped(),
             'failedBatches' => $this->failedBatches,
+            'quotaRejected' => $this->quotaRejected,
+            'quotaResetAtSeconds' => $this->quotaResetSec ?? 0,
             'queueLength' => $this->buffer->length(),
         ];
+    }
+
+    private function clock(): int
+    {
+        return $this->nowSec !== null ? ($this->nowSec)() : time();
+    }
+
+    private function quotaPaused(): bool
+    {
+        if ($this->quotaResetSec !== null && $this->clock() >= $this->quotaResetSec) {
+            $this->quotaResetSec = null;
+        }
+
+        return $this->quotaResetSec !== null;
+    }
+
+    private function monthlyQuotaReset(ShippingResponse $response): ?int
+    {
+        if (strlen($response->body) > 2048) {
+            return null;
+        }
+        try {
+            $body = json_decode($response->body, true, flags: JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            return null;
+        }
+        if (! is_array($body)) {
+            return null;
+        }
+        $keys = array_keys($body);
+        sort($keys);
+        if ($keys !== ['batchPersisted', 'error', 'mode', 'period', 'resetAt', 'retryable']
+            || $body['error'] !== 'observation_monthly_quota_exhausted'
+            || ! in_array($body['mode'], ['sandbox', 'live'], true)
+            || $body['period'] !== 'utc_calendar_month' || $body['retryable'] !== false || $body['batchPersisted'] !== 0
+            || ! is_string($body['resetAt']) || ! preg_match('/^[0-9]{4}-[0-9]{2}-01T00:00:00\.000Z$/', $body['resetAt'])) {
+            return null;
+        }
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d\TH:i:s.v\Z', $body['resetAt'], new \DateTimeZone('UTC'));
+        if ($date === false || $date->format('Y-m-d\TH:i:s.v\Z') !== $body['resetAt']) {
+            return null;
+        }
+        $reset = $date->getTimestamp();
+
+        return $reset > $this->clock() && $reset - $this->clock() <= 32 * 86400 ? $reset : null;
     }
 
     /** @param list<array<string, mixed>> $batch */

@@ -116,7 +116,8 @@ it('builds the same observation envelope as the Node collector', function (): vo
         policy: $policy,
     );
 
-    expect($envelope)->toBe($case['expected']);
+    // The shared fixture records a v0.2 envelope. PHP now emits v0.4 with the same body.
+    expect($envelope)->toBe([...$case['expected'], 'envelopeVersion' => '0.4']);
 });
 
 it('rejects every invalid envelope in the shared cross-runtime fixture', function (array $case): void {

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "collector-conformance/0.6",
+  "outcomeCases": [
+    {
+      "name": "an amount and a state are reported on v0.6",
+      "outcome": {
+        "accepted": true,
+        "businessObjectType": "payout",
+        "amount": { "value": 1050, "unit": "GBP" },
+        "state": "paid"
+      },
+      "envelopeVersion": "0.6",
+      "expected": {
+        "accepted": true,
+        "businessObjectType": "payout",
+        "amount": { "value": 1050, "unit": "GBP" },
+        "state": "paid"
+      }
+    },
+    {
+      "name": "a negative fractional amount keeps its value",
+      "outcome": {
+        "accepted": true,
+        "amount": { "value": -12.5, "unit": "minor_units" }
+      },
+      "envelopeVersion": "0.6",
+      "expected": {
+        "accepted": true,
+        "amount": { "value": -12.5, "unit": "minor_units" }
+      }
+    },
+    {
+      "name": "a state alone is enough for v0.6",
+      "outcome": { "accepted": false, "state": "refund.pending" },
+      "envelopeVersion": "0.6",
+      "expected": { "accepted": false, "state": "refund.pending" }
+    },
+    {
+      "name": "an outcome without either stays on v0.4",
+      "outcome": { "accepted": true, "businessObjectType": "payout" },
+      "envelopeVersion": "0.4",
+      "expected": { "accepted": true, "businessObjectType": "payout" }
+    },
+    {
+      "name": "a unit that is not a label is left out",
+      "outcome": {
+        "accepted": true,
+        "amount": { "value": 1050, "unit": "pounds sterling" }
+      },
+      "envelopeVersion": "0.4",
+      "expected": { "accepted": true }
+    },
+    {
+      "name": "an amount that is not a number is left out",
+      "outcome": {
+        "accepted": true,
+        "amount": { "value": "1050", "unit": "GBP" }
+      },
+      "envelopeVersion": "0.4",
+      "expected": { "accepted": true }
+    },
+    {
+      "name": "an amount beyond the limit is left out",
+      "outcome": {
+        "accepted": true,
+        "amount": { "value": 10000000000000000, "unit": "GBP" }
+      },
+      "envelopeVersion": "0.4",
+      "expected": { "accepted": true }
+    },
+    {
+      "name": "a state that looks like a value is left out and the amount is kept",
+      "outcome": {
+        "accepted": true,
+        "amount": { "value": 3, "unit": "items" },
+        "state": "ada@acme.example"
+      },
+      "envelopeVersion": "0.6",
+      "expected": {
+        "accepted": true,
+        "amount": { "value": 3, "unit": "items" }
+      }
+    },
+    {
+      "name": "a state longer than 64 characters is left out",
+      "outcome": {
+        "accepted": true,
+        "state": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "envelopeVersion": "0.4",
+      "expected": { "accepted": true }
+    }
+  ]
+}

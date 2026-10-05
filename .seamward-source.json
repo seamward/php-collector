@@ -1,6 +1,6 @@
 {
   "composerPackage": "seamward/php-collector",
-  "sourceCommit": "ae1bc0212f2c4b41433a097a15cd7d0cdfc350de",
+  "sourceCommit": "92200dd75b28934f5a81a5b23626d571858ffd44",
   "sourcePath": "packages/php-collector",
-  "version": "0.1.0-alpha.1"
+  "version": "0.1.0-alpha.2"
 }

@@ -1,0 +1,225 @@
+{
+  "schemaVersion": "collector-conformance/0.7",
+  "deprecationCases": [
+    {
+      "name": "no announcing headers",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer sk_live_SECRET"
+      },
+      "expected": null
+    },
+    {
+      "name": "a sunset in the HTTP date format",
+      "headers": {
+        "Sunset": "Mon, 01 Mar 2027 00:00:00 GMT"
+      },
+      "expected": {
+        "sunsetAt": "2027-03-01T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "a deprecation as a timestamp",
+      "headers": {
+        "deprecation": "@1798761600"
+      },
+      "expected": {
+        "deprecated": true,
+        "deprecatedAt": "2027-01-01T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "a deprecation as an HTTP date",
+      "headers": {
+        "Deprecation": "Fri, 01 Jan 2027 00:00:00 GMT"
+      },
+      "expected": {
+        "deprecated": true,
+        "deprecatedAt": "2027-01-01T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "a deprecation as a plain flag",
+      "headers": {
+        "DEPRECATION": "true"
+      },
+      "expected": {
+        "deprecated": true
+      }
+    },
+    {
+      "name": "a deprecation as a structured boolean",
+      "headers": {
+        "deprecation": "?1"
+      },
+      "expected": {
+        "deprecated": true
+      }
+    },
+    {
+      "name": "a deprecation that says false",
+      "headers": {
+        "deprecation": "false"
+      },
+      "expected": null
+    },
+    {
+      "name": "an ISO date-time sunset",
+      "headers": {
+        "sunset": "2027-03-01T09:30:00Z"
+      },
+      "expected": {
+        "sunsetAt": "2027-03-01T09:30:00.000Z"
+      }
+    },
+    {
+      "name": "an ISO date sunset",
+      "headers": {
+        "sunset": "2027-03-01"
+      },
+      "expected": {
+        "sunsetAt": "2027-03-01T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "an ISO date-time with a fraction",
+      "headers": {
+        "sunset": "2027-03-01T09:30:00.250Z"
+      },
+      "expected": {
+        "sunsetAt": "2027-03-01T09:30:00.000Z"
+      }
+    },
+    {
+      "name": "surrounding whitespace is ignored",
+      "headers": {
+        "sunset": "  Mon, 01 Mar 2027 00:00:00 GMT  "
+      },
+      "expected": {
+        "sunsetAt": "2027-03-01T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "a version header",
+      "headers": {
+        "Stripe-Version": "2026-11-20.acacia",
+        "x-request-id": "req_123"
+      },
+      "expected": {
+        "apiVersion": "2026-11-20.acacia"
+      }
+    },
+    {
+      "name": "the generic version header wins over a later one",
+      "headers": {
+        "x-api-version": "v3",
+        "api-version": "2026-01-01"
+      },
+      "expected": {
+        "apiVersion": "2026-01-01"
+      }
+    },
+    {
+      "name": "a version that is not a label falls through to the next header",
+      "headers": {
+        "api-version": "Bearer sk_live_SECRET",
+        "x-api-version": "v3"
+      },
+      "expected": {
+        "apiVersion": "v3"
+      }
+    },
+    {
+      "name": "every signal together",
+      "headers": {
+        "deprecation": "@1798761600",
+        "sunset": "Mon, 01 Mar 2027 00:00:00 GMT",
+        "x-shopify-api-version": "2026-10"
+      },
+      "expected": {
+        "deprecated": true,
+        "deprecatedAt": "2027-01-01T00:00:00.000Z",
+        "sunsetAt": "2027-03-01T00:00:00.000Z",
+        "apiVersion": "2026-10"
+      }
+    },
+    {
+      "name": "the first value of a repeated header",
+      "headers": {
+        "sunset": [
+          "Mon, 01 Mar 2027 00:00:00 GMT",
+          "Tue, 02 Mar 2027 00:00:00 GMT"
+        ]
+      },
+      "expected": {
+        "sunsetAt": "2027-03-01T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "free text is not a date",
+      "headers": {
+        "sunset": "when ada.lovelace@customer.example says so"
+      },
+      "expected": null
+    },
+    {
+      "name": "a parameterised deprecation is not read",
+      "headers": {
+        "deprecation": "version=\"1\"; token=sk_live_SECRET"
+      },
+      "expected": null
+    },
+    {
+      "name": "a timestamp is not a sunset format",
+      "headers": {
+        "sunset": "@1798761600"
+      },
+      "expected": null
+    },
+    {
+      "name": "a date before 2000",
+      "headers": {
+        "deprecation": "@1"
+      },
+      "expected": null
+    },
+    {
+      "name": "a date after 2100",
+      "headers": {
+        "sunset": "Sat, 01 Jan 2200 00:00:00 GMT"
+      },
+      "expected": null
+    },
+    {
+      "name": "a day the calendar does not have",
+      "headers": {
+        "sunset": "2027-02-31"
+      },
+      "expected": null
+    },
+    {
+      "name": "an offset date-time is not accepted",
+      "headers": {
+        "sunset": "2027-03-01T09:30:00+01:00"
+      },
+      "expected": null
+    },
+    {
+      "name": "a version longer than 64 characters",
+      "headers": {
+        "stripe-version": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expected": null
+    },
+    {
+      "name": "a bad sunset beside a good version",
+      "headers": {
+        "sunset": "soon",
+        "anthropic-version": "2026-06-01"
+      },
+      "expected": {
+        "apiVersion": "2026-06-01"
+      }
+    }
+  ]
+}

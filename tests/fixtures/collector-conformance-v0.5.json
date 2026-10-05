@@ -1,0 +1,1841 @@
+{
+  "schemaVersion": "collector-conformance/0.5",
+  "formatCases": [
+    {
+      "value": "",
+      "format": "empty"
+    },
+    {
+      "value": "2026-10-05",
+      "format": "iso-date"
+    },
+    {
+      "value": "2026-10-05T10:45:00Z",
+      "format": "iso-datetime"
+    },
+    {
+      "value": "2026-10-05T10:45:00.123+01:00",
+      "format": "iso-datetime"
+    },
+    {
+      "value": "2026-10-05 10:45",
+      "format": "iso-datetime"
+    },
+    {
+      "value": "05/10/2026",
+      "format": "other"
+    },
+    {
+      "value": "3F2B8C1E-9D4A-4F6B-8C2D-1E5F7A9B0C3D",
+      "format": "uuid"
+    },
+    {
+      "value": "1050",
+      "format": "integer-string"
+    },
+    {
+      "value": "-7",
+      "format": "integer-string"
+    },
+    {
+      "value": "10.50",
+      "format": "decimal-string"
+    },
+    {
+      "value": "10.",
+      "format": "other"
+    },
+    {
+      "value": "GBP",
+      "format": "currency-code"
+    },
+    {
+      "value": "gbp",
+      "format": "other"
+    },
+    {
+      "value": "ada@acme.example",
+      "format": "email"
+    },
+    {
+      "value": "https://acme.example/orders/1",
+      "format": "url"
+    },
+    {
+      "value": "ftp://acme.example",
+      "format": "other"
+    },
+    {
+      "value": "on_hold",
+      "format": "other"
+    },
+    {
+      "value": " 1050",
+      "format": "other"
+    },
+    {
+      "value": "1050\n",
+      "format": "other"
+    },
+    {
+      "value": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+      "format": "integer-string"
+    },
+    {
+      "value": "99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+      "format": "other"
+    }
+  ],
+  "profileCases": [
+    {
+      "name": "minor-unit amount",
+      "json": "{\"amount\":1050,\"currency\":\"GBP\"}",
+      "profile": {
+        "version": "1",
+        "paths": {
+          "$.amount": {
+            "magnitudes": [3]
+          },
+          "$.currency": {
+            "formats": ["currency-code"],
+            "stringLengths": [2]
+          }
+        }
+      }
+    },
+    {
+      "name": "major-unit amount",
+      "json": "{\"amount\":10.5,\"currency\":\"gbp\"}",
+      "profile": {
+        "version": "1",
+        "paths": {
+          "$.amount": {
+            "magnitudes": [1],
+            "fraction": true
+          },
+          "$.currency": {
+            "formats": ["other"],
+            "stringLengths": [2]
+          }
+        }
+      }
+    },
+    {
+      "name": "zero, negative and tiny numbers",
+      "json": "{\"a\":0,\"b\":-250,\"c\":0.05,\"d\":1e30,\"e\":1e-30}",
+      "profile": {
+        "version": "1",
+        "paths": {
+          "$.a": {
+            "zero": true
+          },
+          "$.b": {
+            "magnitudes": [2],
+            "negative": true
+          },
+          "$.c": {
+            "magnitudes": [-2],
+            "fraction": true
+          },
+          "$.d": {
+            "magnitudes": [18]
+          },
+          "$.e": {
+            "magnitudes": [-9],
+            "fraction": true
+          }
+        }
+      }
+    },
+    {
+      "name": "whole number written with a decimal point",
+      "json": "{\"amount\":10.0}",
+      "profile": {
+        "version": "1",
+        "paths": {
+          "$.amount": {
+            "magnitudes": [1]
+          }
+        }
+      }
+    },
+    {
+      "name": "dates and identifiers",
+      "json": "{\"created\":\"2026-10-05T10:45:00Z\",\"day\":\"2026-10-05\",\"legacy\":\"05/10/2026\",\"id\":\"3f2b8c1e-9d4a-4f6b-8c2d-1e5f7a9b0c3d\",\"ref\":\"000123\",\"rate\":\"10.50\"}",
+      "profile": {
+        "version": "1",
+        "paths": {
+          "$.created": {
+            "formats": ["iso-datetime"],
+            "stringLengths": [20]
+          },
+          "$.day": {
+            "formats": ["iso-date"],
+            "stringLengths": [10]
+          },
+          "$.id": {
+            "formats": ["uuid"],
+            "stringLengths": [20]
+          },
+          "$.legacy": {
+            "formats": ["other"],
+            "stringLengths": [10]
+          },
+          "$.rate": {
+            "formats": ["decimal-string"],
+            "stringLengths": [5]
+          },
+          "$.ref": {
+            "formats": ["integer-string"],
+            "stringLengths": [5]
+          }
+        }
+      }
+    },
+    {
+      "name": "blank string, null and boolean",
+      "json": "{\"note\":\"\",\"paid\":true,\"refunded_at\":null}",
+      "profile": {
+        "version": "1",
+        "paths": {
+          "$.note": {
+            "formats": ["empty"],
+            "stringLengths": [0]
+          }
+        }
+      }
+    },
+    {
+      "name": "array items merged under one path",
+      "json": "{\"lines\":[{\"sku\":\"A-1\",\"quantity\":2},{\"sku\":\"\",\"quantity\":0},{\"sku\":\"LONG-SKU-CODE\",\"quantity\":1200}],\"tags\":[]}",
+      "profile": {
+        "version": "1",
+        "paths": {
+          "$.lines": {
+            "arrayLengths": [2]
+          },
+          "$.lines[].quantity": {
+            "magnitudes": [0, 3],
+            "zero": true
+          },
+          "$.lines[].sku": {
+            "formats": ["empty", "other"],
+            "stringLengths": [0, 2, 10]
+          },
+          "$.tags": {
+            "arrayLengths": [0]
+          }
+        }
+      }
+    },
+    {
+      "name": "nested arrays and a top-level array",
+      "json": "[[1,2],[30,40,50]]",
+      "profile": {
+        "version": "1",
+        "paths": {
+          "$": {
+            "arrayLengths": [2]
+          },
+          "$[]": {
+            "arrayLengths": [2]
+          },
+          "$[][]": {
+            "magnitudes": [0, 1]
+          }
+        }
+      }
+    },
+    {
+      "name": "length counted in characters",
+      "json": "{\"name\":\"h\\u00e9llo\",\"face\":\"\\ud83d\\ude00\\ud83d\\ude00\"}",
+      "profile": {
+        "version": "1",
+        "paths": {
+          "$.face": {
+            "formats": ["other"],
+            "stringLengths": [2]
+          },
+          "$.name": {
+            "formats": ["other"],
+            "stringLengths": [5]
+          }
+        }
+      }
+    },
+    {
+      "name": "contact fields",
+      "json": "{\"email\":\"ada@acme.example\",\"site\":\"https://acme.example/orders/1\"}",
+      "profile": {
+        "version": "1",
+        "paths": {
+          "$.email": {
+            "formats": ["email"],
+            "stringLengths": [10]
+          },
+          "$.site": {
+            "formats": ["url"],
+            "stringLengths": [20]
+          }
+        }
+      }
+    },
+    {
+      "name": "key order does not matter",
+      "json": "{\"b\":1,\"a\":\"x\"}",
+      "profile": {
+        "version": "1",
+        "paths": {
+          "$.a": {
+            "formats": ["other"],
+            "stringLengths": [1]
+          },
+          "$.b": {
+            "magnitudes": [0]
+          }
+        }
+      }
+    },
+    {
+      "name": "array longer than the examined limit",
+      "json": "{\"items\":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1000000000]}",
+      "profile": {
+        "version": "1",
+        "paths": {
+          "$.items": {
+            "arrayLengths": [100]
+          },
+          "$.items[]": {
+            "magnitudes": [0]
+          }
+        },
+        "truncated": true
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "no value profile",
+      "valid": true,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "structural value profile",
+      "valid": true,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.candidateId": {
+                "formats": ["uuid"],
+                "stringLengths": [20]
+              },
+              "$.status": {
+                "formats": ["other"],
+                "stringLengths": [5]
+              }
+            }
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "numeric and array profile marked truncated",
+      "valid": true,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.amount": {
+                "magnitudes": [1, 3],
+                "fraction": true,
+                "negative": true,
+                "zero": true
+              },
+              "$.lines": {
+                "arrayLengths": [2]
+              }
+            },
+            "truncated": true
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "empty profile",
+      "valid": true,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {}
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "value hashes with a hash namespace",
+      "valid": true,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.candidateId": {
+                "formats": ["uuid"],
+                "stringLengths": [20]
+              },
+              "$.status": {
+                "formats": ["other"],
+                "stringLengths": [5],
+                "valueHashes": [
+                  "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+                ]
+              }
+            }
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "value hashes omitted for a high-cardinality field",
+      "valid": true,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.candidateId": {
+                "formats": ["uuid"],
+                "stringLengths": [20]
+              },
+              "$.status": {
+                "formats": ["other"],
+                "stringLengths": [5],
+                "valuesOmitted": true
+              }
+            }
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "v0.4 rejects a value profile",
+      "valid": false,
+      "envelope": {
+        "envelopeVersion": "0.4",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.candidateId": {
+                "formats": ["uuid"],
+                "stringLengths": [20]
+              },
+              "$.status": {
+                "formats": ["other"],
+                "stringLengths": [5]
+              }
+            }
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "v0.3 rejects a value profile",
+      "valid": false,
+      "envelope": {
+        "envelopeVersion": "0.3",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.candidateId": {
+                "formats": ["uuid"],
+                "stringLengths": [20]
+              },
+              "$.status": {
+                "formats": ["other"],
+                "stringLengths": [5]
+              }
+            }
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "uninspected payload rejects a value profile",
+      "valid": false,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": false,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.candidateId": {
+                "formats": ["uuid"],
+                "stringLengths": [20]
+              },
+              "$.status": {
+                "formats": ["other"],
+                "stringLengths": [5]
+              }
+            }
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "value hashes require a hash namespace",
+      "valid": false,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.candidateId": {
+                "formats": ["uuid"],
+                "stringLengths": [20]
+              },
+              "$.status": {
+                "formats": ["other"],
+                "stringLengths": [5],
+                "valueHashes": [
+                  "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+                ]
+              }
+            }
+          }
+        },
+        "outcome": {
+          "accepted": true
+        }
+      }
+    },
+    {
+      "name": "value hash must be a canonical sha256",
+      "valid": false,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.candidateId": {
+                "formats": ["uuid"],
+                "stringLengths": [20]
+              },
+              "$.status": {
+                "valueHashes": ["on_hold"]
+              }
+            }
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "field cannot both list and omit value hashes",
+      "valid": false,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.candidateId": {
+                "formats": ["uuid"],
+                "stringLengths": [20]
+              },
+              "$.status": {
+                "formats": ["other"],
+                "stringLengths": [5],
+                "valueHashes": [
+                  "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+                ],
+                "valuesOmitted": true
+              }
+            }
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "unknown format label",
+      "valid": false,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.candidateId": {
+                "formats": ["uuid"],
+                "stringLengths": [20]
+              },
+              "$.status": {
+                "formats": ["postcode"]
+              }
+            }
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "string length must be a band",
+      "valid": false,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.candidateId": {
+                "formats": ["uuid"],
+                "stringLengths": [20]
+              },
+              "$.status": {
+                "stringLengths": [7]
+              }
+            }
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "magnitude out of range",
+      "valid": false,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.candidateId": {
+                "formats": ["uuid"],
+                "stringLengths": [20]
+              },
+              "$.status": {
+                "formats": ["other"],
+                "stringLengths": [5]
+              },
+              "$.amount": {
+                "magnitudes": [19]
+              }
+            }
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "raw value field is rejected",
+      "valid": false,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.candidateId": {
+                "formats": ["uuid"],
+                "stringLengths": [20]
+              },
+              "$.status": {
+                "formats": ["other"],
+                "sample": "on_hold"
+              }
+            }
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "field profile must describe something",
+      "valid": false,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.candidateId": {
+                "formats": ["uuid"],
+                "stringLengths": [20]
+              },
+              "$.status": {
+                "formats": ["other"],
+                "stringLengths": [5]
+              },
+              "$.empty": {}
+            }
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "path must start at the root",
+      "valid": false,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.candidateId": {
+                "formats": ["uuid"],
+                "stringLengths": [20]
+              },
+              "$.status": {
+                "formats": ["other"],
+                "stringLengths": [5]
+              },
+              "status": {
+                "zero": true
+              }
+            }
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "unknown profile version",
+      "valid": false,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "2",
+            "paths": {}
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    },
+    {
+      "name": "more than twenty value hashes",
+      "valid": false,
+      "envelope": {
+        "envelopeVersion": "0.5",
+        "eventId": "evt_fixture123",
+        "tenantId": "ten_authenticated",
+        "environmentId": "env_authenticated",
+        "integrationId": "sw_int_K7mP4xQ9vT2nW6cR",
+        "direction": "outbound",
+        "protocol": "http-api",
+        "occurredAt": "2026-08-11T12:00:00.000Z",
+        "operationIdentityVersion": "1",
+        "deployment": {
+          "service": "candidate-api",
+          "release": "v1.2.3",
+          "commitSha": "a84c90f"
+        },
+        "eventType": "candidate.create",
+        "correlation": {
+          "traceId": "tr_55",
+          "sourceEventIdHash": "sha256:32886bf83d4e782a2a521b01a051a67fa73145cd76c742797d0f64d3d5a5a6c9",
+          "idempotencyKeyHash": "sha256:3415ddc5fda87bacbe725c067b9aa8faec04959fbcc2b6d0311fa9cc4f473949",
+          "hashNamespace": "customer-key-2026-08"
+        },
+        "contract": {
+          "declaredVersion": "2026-08",
+          "observedFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e"
+        },
+        "transport": {
+          "method": "GET",
+          "routeTemplate": "/v1/payment_intents/{}",
+          "payloadLocation": "response",
+          "statusCode": 200,
+          "durationMs": 48,
+          "attempt": 2,
+          "displayRouteTemplate": "/v1/payment_intents/:paymentIntentId",
+          "statusState": "known"
+        },
+        "payload": {
+          "storage": "none",
+          "schemaFingerprint": "sha256:8a3cdea946fff14f672b998336928322ed6bca93cfd765e0f5fff467e150bb0e",
+          "schemaShape": {
+            "kind": "object",
+            "fields": {
+              "candidateId": {
+                "kind": "string"
+              },
+              "status": {
+                "kind": "string"
+              }
+            }
+          },
+          "redactionPolicyVersion": "fixture-v1",
+          "schemaInspected": true,
+          "valueProfile": {
+            "version": "1",
+            "paths": {
+              "$.candidateId": {
+                "formats": ["uuid"],
+                "stringLengths": [20]
+              },
+              "$.status": {
+                "valueHashes": [
+                  "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                  "sha256:0000000000000000000000000000000000000000000000000000000000000001",
+                  "sha256:0000000000000000000000000000000000000000000000000000000000000002",
+                  "sha256:0000000000000000000000000000000000000000000000000000000000000003",
+                  "sha256:0000000000000000000000000000000000000000000000000000000000000004",
+                  "sha256:0000000000000000000000000000000000000000000000000000000000000005",
+                  "sha256:0000000000000000000000000000000000000000000000000000000000000006",
+                  "sha256:0000000000000000000000000000000000000000000000000000000000000007",
+                  "sha256:0000000000000000000000000000000000000000000000000000000000000008",
+                  "sha256:0000000000000000000000000000000000000000000000000000000000000009",
+                  "sha256:000000000000000000000000000000000000000000000000000000000000000a",
+                  "sha256:000000000000000000000000000000000000000000000000000000000000000b",
+                  "sha256:000000000000000000000000000000000000000000000000000000000000000c",
+                  "sha256:000000000000000000000000000000000000000000000000000000000000000d",
+                  "sha256:000000000000000000000000000000000000000000000000000000000000000e",
+                  "sha256:000000000000000000000000000000000000000000000000000000000000000f",
+                  "sha256:0000000000000000000000000000000000000000000000000000000000000010",
+                  "sha256:0000000000000000000000000000000000000000000000000000000000000011",
+                  "sha256:0000000000000000000000000000000000000000000000000000000000000012",
+                  "sha256:0000000000000000000000000000000000000000000000000000000000000013",
+                  "sha256:0000000000000000000000000000000000000000000000000000000000000014"
+                ]
+              }
+            }
+          }
+        },
+        "outcome": {
+          "accepted": true,
+          "businessObjectType": "candidate",
+          "businessObjectIdHash": "sha256:86891baf1b204709ebe63fa7d63ea5b0c52d9416bd76478c5acba6d0c870b440"
+        }
+      }
+    }
+  ]
+}
