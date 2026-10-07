@@ -159,6 +159,33 @@ composer format -- --test
 
 The package-local fixtures in `tests/fixtures` are checked against the shared Seamward contract before every release. `collector-conformance-v0.2.json` verifies that PHP and Node produce the same shapes, fingerprints, keyed hashes, signatures, and envelope body. `collector-conformance-v0.4.json` verifies that both runtimes accept and reject the same envelope `0.4` cases. `collector-conformance-v0.5.json` verifies that both label string formats, profile payloads, and accept and reject envelope `0.5` cases identically. The collector emits envelope `0.5` when it sends a value profile and `0.4` otherwise, and requires a Seamward server that accepts both.
 
+## One ingest token for every Integration
+
+Your application does not need a Connection key and token for each
+Integration. A workspace has one ingest token per mode. In Seamward, switch to
+the mode you are setting up, open **Settings**, then **Ingest token**, and
+select **Issue token**. Use each Integration's connection name, shown on its
+**Collector setup** tab:
+
+```php
+use Seamward\Collector\Collector;
+use Seamward\Collector\Configuration\Connection;
+
+$paystack = Collector::connect(
+    connection: Connection::forService(
+        getenv('SEAMWARD_INGEST_TOKEN'),
+        'paystack-webhook',
+    ),
+    transport: $transport,
+);
+```
+
+The name is the same in Test and Live: a Test token records into the
+Integration's Test connection and a Live token into its Live connection. A name
+no Integration in the workspace has is rejected with `401`.
+`Connection::isServiceToken()` checks a token's format and checksum without a
+network call. Connection keys with per-Integration tokens remain supported.
+
 ## Monthly observation allowances
 
 Quota-aware monthly pausing is an unreleased candidate. The current published

@@ -63,7 +63,9 @@ final class Shipper
                     headers: [
                         'Authorization' => 'Bearer '.$this->connection->ingestToken,
                         'Content-Type' => 'application/json',
-                        'X-Seamward-Connection' => $this->connection->connectionKey,
+                        ...($this->connection->connectionName !== null
+                            ? ['X-Seamward-Connection-Name' => $this->connection->connectionName]
+                            : ['X-Seamward-Connection' => $this->connection->connectionKey]),
                         'X-Seamward-Signature' => BatchSigner::sign($body, $this->connection->ingestToken, time()),
                     ],
                     body: $body,
